@@ -4,6 +4,18 @@ exports.create = async (data) => {
   return await prisma.care.create({ data });
 };
 
+exports.createWithCarKmUpdate = async (data, carId, yeniGkm) => {
+  const [yeniBakim] = await prisma.$transaction([
+    prisma.care.create({ data }),
+    prisma.cars.update({
+      where: { id: carId },
+      data: { gkm: yeniGkm },
+    }),
+  ]);
+
+  return yeniBakim;
+};
+
 exports.findAll = async (userId) => {
   return await prisma.care.findMany({
     where: {

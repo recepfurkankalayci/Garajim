@@ -17,7 +17,7 @@ exports.register = async (data) => {
 
   const yeniKullaniciData = {
     name: data.name,
-    email: data.email,
+    email: normalizedEmail,
     telephone: data.telephone,
     password: hashedPassword,
     role: 'USER'

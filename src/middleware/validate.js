@@ -3,7 +3,10 @@ const CostumError = require('../utils/CostumError');
 exports.validate = (schema,source = "body") => {
     return (req,res,next) => {
         try {          
-            req.body = schema.parse(req[source]);
+            const parsedData = schema.parse(req[source]);
+            if (source === "body") {
+                req.body = parsedData;
+            }
             next();
         } catch (error) {
 

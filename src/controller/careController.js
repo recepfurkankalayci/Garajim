@@ -12,7 +12,7 @@ exports.bakimsil = asyncHandler(async (req, res, next)=> {
 });
 
 exports.bakimguncelle = asyncHandler(async (req, res, next)=> {
-    const guncellenenBakim = await careService.bakimGuncelle(req.params.id,req.user.userId, req.body);
+    const guncellenenBakim = await careService.bakimGuncelle(req.params.id, req.body, req.user.userId);
     res.status(200).json({ mesaj: 'bakım güncellendi', guncellenenBakim });
 });
 
@@ -33,6 +33,6 @@ exports.bakimGetir = asyncHandler(async (req, res, next)=> {
 });
 
 exports.bakimDurumuGetir = asyncHandler(async (req, res,next) => {
-  const sonuc = await careServices.bakimDurumuGetir(req.params.carId, req.user.userId);
+  const sonuc = await careService.bakimDurumuGetir(req.params.carId, req.user.userId);
   res.status(200).json(sonuc);
 });

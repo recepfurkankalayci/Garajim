@@ -35,7 +35,7 @@ exports.aracFiltreSchema = z.object({
     brand : z.string().min(2,"arama için en az ik karakter giriniz").optional(),
     model : z.string().optional(),
     year : z.coerce.number().int().min(1600).optional(),
-    gkm: z.number().nonnegative("Güncel kilometre eksi bir değer olamaz."),
+    gkm: z.coerce.number().nonnegative("Güncel kilometre eksi bir değer olamaz.").optional(),
     fuelType: z.enum(['BENZIN', 'DIZEL', 'BENZIN_LPG', 'HIBRIT', 'ELEKTRIK']).optional()
 });
 
