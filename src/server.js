@@ -18,6 +18,8 @@ const carsRouter = require('./router/carsRouter');
 const careRouter = require('./router/careRouter');
 const userRouter = require('./router/userRouter');
 const authRoutes = require('./router/authRouter');
+const aiRouter = require('./router/aiRouter');
+
 
 const app = express();
 const port = 3000;
@@ -33,6 +35,7 @@ app.use('/araclar', carsRouter);
 app.use('/bakimlar', careRouter);
 app.use('/kullanicilar', userRouter);
 app.use('/auth', authLimiter,authRoutes);
+app.use('/ai', aiRouter);
 
 app.all('/{*splat}', (req, res, next) => {
     next(new CostumError(`Bu sunucuda ${req.originalUrl} adresi bulunamadı!`, 404));

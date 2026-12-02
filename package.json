@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "test": "jest --watchAll",
+    "test": "jest --testPathIgnorePatterns=live\\.test\\.js$",
+    "test:ai-live": "jest src/test/integration/ai.live.test.js --runInBand",
     "prisma:validate": "prisma validate",
     "prisma:generate": "prisma generate",
     "prisma:push": "prisma db push",
@@ -17,6 +18,7 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@google/genai": "^3.6.1",
     "@prisma/adapter-pg": "^7.10.0",
     "@prisma/client": "^7.0.0",
     "bcryptjs": "^3.0.3",

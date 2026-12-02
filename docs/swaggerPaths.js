@@ -125,4 +125,83 @@ module.exports = {
       },
     },
   },
+
+  '/ai/chat': {
+    post: {
+      summary: 'Yapay zeka asistanıyla sohbet eder',
+      tags: ['Yapay Zeka'],
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              required: ['message'],
+              properties: {
+                message: {
+                  type: 'string',
+                  minLength: 1,
+                  maxLength: 1000,
+                },
+                history: {
+                  type: 'array',
+                  maxItems: 20,
+                  default: [],
+                  items: {
+                    type: 'object',
+                    required: ['role', 'text'],
+                    properties: {
+                      role: {
+                        type: 'string',
+                        enum: ['user', 'model'],
+                      },
+                      text: {
+                        type: 'string',
+                        minLength: 1,
+                        maxLength: 2000,
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        200: {
+          description: 'Asistan yanıtı',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['success', 'cevap', 'kullanilanAraclar', 'toplamToken'],
+                properties: {
+                  success: { type: 'boolean', example: true },
+                  cevap: { type: 'string' },
+                  kullanilanAraclar: {
+                    type: 'array',
+                    items: { type: 'string' },
+                  },
+                  toplamToken: { type: 'integer' },
+                },
+              },
+            },
+          },
+        },
+        400: {
+          description: 'İstek gövdesi doğrulamadan geçemedi',
+        },
+        401: {
+          description: 'Bearer token eksik veya geçersiz',
+        },
+        429: {
+          description: 'İstek hız sınırına ulaştı',
+        },
+        500: {
+          description: 'AI servisi veya veritabanı hatası',
+        },
+      },
+    },
+  },
 };

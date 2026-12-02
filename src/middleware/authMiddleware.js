@@ -1,8 +1,12 @@
 const jwt = require('jsonwebtoken');
+const CostumError = require('../utils/CostumError');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'cok-gizli-super-anahtar-123';
+const JWT_SECRET = process.env.JWT_SECRET;
 
 module.exports = (req,res,next)=> {
+    if (!JWT_SECRET || !JWT_SECRET.trim()) {
+        return next(new CostumError('JWT_SECRET yapılandırılmamış.', 500));
+    }
 
     const authHeader = req.header('Authorization');
 
