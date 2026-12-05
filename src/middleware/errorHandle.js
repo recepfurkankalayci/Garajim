@@ -2,6 +2,10 @@ const logger = require('../utils/logger');
 
 exports.errorHandler = (err,req,res,next)=>{
     const statusCode = err.statusCode||500
+    const cause = err.cause?.cause || err.cause;
+    const stack = cause
+        ? `${err.stack}\nCaused by: ${cause.stack || cause.message || cause}`
+        : err.stack;
 
     logger.error(err.message || "sunucu hatası", {
         statusCode : statusCode,
@@ -9,7 +13,7 @@ exports.errorHandler = (err,req,res,next)=>{
         url : req.originalUrl,
         ip : req.ip,
         userId : req.user ? req.user.userId : 'giriş yapılmamış',
-        stack : err.stack
+        stack
     });
 
     res.status(statusCode).json({

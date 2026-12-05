@@ -3,7 +3,7 @@ const AI_RATE_LIMIT = 12;
 
 exports.globalLimiter = rateLimit({
     windowMs: 15*60*1000,
-    max : 100,
+    limit : 100,
     standardHeaders : true,
     legacyHeaders:false,
     message: {
@@ -14,7 +14,7 @@ exports.globalLimiter = rateLimit({
 
 exports.authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, 
-  max: 40, 
+  limit: 40, 
   standardHeaders: true,
   legacyHeaders: false,
   message: {

@@ -7,7 +7,12 @@ const {
 const aiRepository = require('../repositories/AiRepository');
 const CostumError = require('../utils/CostumError');
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+const aiOptions = { apiKey: process.env.GEMINI_API_KEY };
+if (process.env.NODE_ENV === 'test') {
+  aiOptions.httpOptions = { fetch: globalThis.fetch };
+}
+
+const ai = new GoogleGenAI(aiOptions);
 
 const toolHandlers = {
   getFleetCars: aiRepository.getFleetCars,
@@ -114,4 +119,4 @@ async function chatWithAssistant({ userID, message, history = [] }) {
   };
 }
 
-module.exports = { chatWithAssistant };
+module.exports = { chatWithAssistant };   
