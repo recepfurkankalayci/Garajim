@@ -19,10 +19,10 @@ router.use(authMiddleware);
 
 router.get('/filtrele',adminMiddleware, kullaniciFiltrele);
 router.get('/listele',adminMiddleware, kullaniciListele);
-router.post('/olustur',adminMiddleware, kullaniciolustur);
-router.delete('/:id',adminMiddleware,validate(kullaniciIdSchema, 'params'), kullaniciSil);
+router.post('/olustur',kullaniciolustur);
+router.delete('/:id',validate(kullaniciIdSchema, 'params'), kullaniciSil);
 router.get('/:id', adminMiddleware,validate(kullaniciIdSchema, 'params') ,kullaniciGetir);
-router.put('/:id',adminMiddleware,validate(profilGuncelleSchema), kulaniciGüncelle);
+router.put('/:id',validate(profilGuncelleSchema), kulaniciGüncelle);
 
 
 module.exports = router;
