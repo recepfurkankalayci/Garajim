@@ -92,6 +92,25 @@ describe('bakım entegrasyon testi', () => {
     createdCareId = res.body.yeniBakim.id;
   });
 
+  it('araç kilometresini aşan bakım kilometresiyle kayıt oluşturulmamalı', async () => {
+    const careCountBefore = await prisma.care.count({ where: { carID: createdCarId } });
+    const res = await request(app)
+      .post('/bakimlar/olustur')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        header: 'Yağ değişimi',
+        hkm: 120001,
+        cost: 1000,
+        transaction_date: '2026-11-21',
+        bakimTuru: 'MOTOR_YAGI',
+        carID: createdCarId,
+      });
+
+    expect(res.status).toBe(400);
+    expect(res.body.success).toBe(false);
+    expect(await prisma.care.count({ where: { carID: createdCarId } })).toBe(careCountBefore);
+  });
+
   it('eklenen bakım ID ile getirilmeli', async () => {
     const res = await request(app)
       .get(`/bakimlar/${createdCareId}`)

@@ -52,21 +52,6 @@ exports.findByFilters = async (filters) => {
   });
 };
 
-exports.updateWithCarKmUpdate = async (id, data, carId, yeniGkm) => {
-  const [guncellenenBakim] = await prisma.$transaction([
-    prisma.care.update({
-      where: { id },
-      data,
-    }),
-    prisma.cars.update({
-      where: { id: carId },
-      data: { gkm: yeniGkm },
-    }),
-  ]);
-
-  return guncellenenBakim;
-};
-
 exports.findByCarId = async (carId) => {
   return await prisma.care.findMany({
     where: { carID: carId },

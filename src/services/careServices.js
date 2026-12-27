@@ -22,12 +22,10 @@ exports.bakimEkle = async (data, userId) => {
       400
     );
   }
-  let yeniBakim;
-  if (data.hkm > arac.gkm) {
-    yeniBakim = await careRepository.createWithCarKmUpdate(data, arac.id, data.hkm);
-  } else {
-    yeniBakim = await careRepository.create(data);
+  if (Number(data.hkm) > Number(arac.gkm)) {
+    throw new CostumError('Bakım kilometresi araç kilometresinden yüksek olamaz', 400);
   }
+  const yeniBakim = await careRepository.create(data);
 
   logger.info(
     `Yeni bakım kaydı eklendi. BakımID: ${yeniBakim.id}, AraçID: ${arac.id}, Kullanıcı: ${userId}`
@@ -68,17 +66,13 @@ exports.bakimGuncelle = async (id, data, userId) => {
       );
     }
   }
-  let guncellenenBakim;
-  if (guncellenecekVeri.hkm !== undefined && guncellenecekVeri.hkm > mevcutBakim.car.gkm) {
-    guncellenenBakim = await careRepository.updateWithCarKmUpdate(
-      mevcutBakim.id,
-      guncellenecekVeri,
-      mevcutBakim.car.id,
-      guncellenecekVeri.hkm
-    );
-  } else {
-    guncellenenBakim = await careRepository.update(mevcutBakim.id, guncellenecekVeri);
+  if (
+    guncellenecekVeri.hkm !== undefined &&
+    Number(guncellenecekVeri.hkm) > Number(mevcutBakim.car.gkm)
+  ) {
+    throw new CostumError('Bakım kilometresi araç kilometresinden yüksek olamaz', 400);
   }
+  const guncellenenBakim = await careRepository.update(mevcutBakim.id, guncellenecekVeri);
 
   logger.info(
     `Bakım kaydı güncellendi. BakımID: ${guncellenenBakim.id}, AraçID: ${mevcutBakim.car.id}, Kullanıcı: ${userId}`

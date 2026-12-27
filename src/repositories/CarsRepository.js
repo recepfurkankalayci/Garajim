@@ -25,8 +25,11 @@ exports.findById = async (id) => {
   return await prisma.cars.findUnique({ where: { id } });
 };
 
-exports.findByPlate = async (license_plate) => {
-  return await prisma.cars.findUnique({ where: { license_plate } });
+exports.findByPlate = async (id,license_plate) => {
+  return await prisma.cars.findFirst({ where: {
+    userID: Number(id),
+    license_plate: license_plate,
+  }, });
 };
 
 exports.findByFilters = async (filters) => {

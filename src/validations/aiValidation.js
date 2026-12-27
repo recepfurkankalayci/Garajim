@@ -1,9 +1,23 @@
 const { z } = require('zod');
 
-const historyItemSchema = z.object({
-  role: z.enum(['user', 'model']),
-  text: z.string().trim().min(1).max(2000),
-});
+const historyTextSchema = z.string().trim().min(1).max(2000);
+const historyRoleSchema = z.enum(['user', 'model']);
+
+const historyItemSchema = z
+  .union([
+    z.object({
+      role: historyRoleSchema,
+      text: historyTextSchema,
+    }),
+    z.object({
+      role: historyRoleSchema,
+      content: historyTextSchema,
+    }),
+  ])
+  .transform(({ role, text, content }) => ({
+    role,
+    text: text ?? content,
+  }));
 
 const aiChatSchema = z.object({
   message: z
