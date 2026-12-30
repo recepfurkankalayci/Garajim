@@ -1,0 +1,57 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: testpassword
+          POSTGRES_DB: garajim_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d garajim_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://postgres:testpassword@localhost:5432/garajim_test?schema=public
+      JWT_SECRET: ci-test-jwt-secret-key-12345
+      GEMINI_API_KEY: ci-dummy-key
+
+    steps:
+      - name: Kodu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js 20 kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Paketleri kur
+        run: npm ci
+
+      - name: Prisma Client olustur
+        run: npx prisma generate
+
+      - name: Veritabani tablolarini olustur (Migration)
+        run: npx prisma migrate deploy
+
+      - name: Testleri calistir
+        run: npm test
+
+      - name: Docker imajini test et (Build)
+        run: docker build -t garajim-backend-ci .
