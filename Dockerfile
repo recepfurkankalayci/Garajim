@@ -1,9 +1,9 @@
-FROM  node:20-alpine
+FROM node:20-alpine
 
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm install
+RUN npm ci
 
 COPY prisma ./prisma/
 COPY prisma.config.ts ./
@@ -12,4 +12,4 @@ RUN DATABASE_URL="postgresql://kullanici:sifre@localhost:5432/sahte_db" npx pris
 COPY . .
 
 EXPOSE 3000
-CMD ["npm", "start"]
+CMD ["sh", "-c", "npx prisma migrate deploy && npm start"]

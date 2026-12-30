@@ -144,5 +144,6 @@ describe('bakım entegrasyon testi', () => {
       await prisma.cars.deleteMany({ where: { userID: testUserId } });
       await prisma.user.deleteMany({ where: { id: testUserId } });
     }
+    await prisma.$disconnect();
   });
 });

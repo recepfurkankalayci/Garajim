@@ -87,12 +87,13 @@ describe('kullanıcı entegrasyon testi', () => {
     expect(res.status).toBe(200);
   });
 
-  afterAll(async () => {
+ afterAll(async () => {
     if (createdUserId) {
       await prisma.user.deleteMany({ where: { id: createdUserId } });
     }
     if (adminId) {
       await prisma.user.deleteMany({ where: { id: adminId } });
     }
+    await prisma.$disconnect();
   });
 });

@@ -1,4 +1,5 @@
 const express = require('express');
+const prisma = require('./database');
 const cors = require('cors');
 const helmet = require('helmet');
 require('dotenv').config({ path: require('path').resolve(__dirname, '..', '.env') });
@@ -22,14 +23,29 @@ const aiRouter = require('./router/aiRouter');
 
 
 const app = express();
-const port = 3000;
+app.set('trust proxy', 1);
+const port = process.env.PORT || 3000;;
+const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
+  .split(',')
+  .map((origin) => origin.trim());
 app.use(helmet());
-app.use(cors({ origin: 'http://localhost:5173' }));
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 
 if (process.env.NODE_ENV !== 'production' && Object.keys(swaggerDocument).length > 0) {
   app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 }
+
+app.get('/health', async (req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.status(200).json({ status: 'ok', database: 'connected' });
+  } catch (error) {
+    res.status(503).json({ status: 'error', database: 'disconnected' });
+  }
+});
+
+app.use(globalLimiter);
 app.use(globalLimiter);
 app.use('/araclar', carsRouter);
 app.use('/bakimlar', careRouter);

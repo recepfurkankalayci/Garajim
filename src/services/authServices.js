@@ -3,7 +3,7 @@ const jwt = require('jsonwebtoken');
 const userRepository = require('../repositories/UserRepostory');
 const CostumError = require('../utils/CostumError');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'cok-gizli-super-anahtar-123';
+const JWT_SECRET = process.env.JWT_SECRET ;
 
 exports.register = async (data) => {
   const normalizedEmail = data.email.trim().toLowerCase();
