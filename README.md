@@ -1,334 +1,120 @@
-# Garajım
+# Garajım Backend API
 
-Garajım, araç sahiplerinin araç bilgilerini, bakım kayıtlarını ve kullanıcı hesaplarını tek bir sistemde yönetmesine yardımcı olmak amacıyla geliştirilmiş bir Node.js/Express API projesidir. Proje, aracın bakım takvimi, bakım maliyeti, araç bilgileri ve kullanıcı erişimi gibi temel alanları yönetmeye odaklanır.
+## 1. Proje Özeti
 
-> 🚧 Not: Bu proje şu an aktif geliştirme aşamasındadır. Özellikle API davranışları, hata yönetimi ve doğrulama katmanı ilerleyen aşamalarda daha da olgunlaştırılacaktır.
-
-## 1. Proje Hakkında
-
-Garajım uygulaması, kullanıcıların araçlarını ve araçlarına ait bakım geçmişini takip etmelerini sağlar. Temel kullanım senaryoları şunlardır:
-
-- Kullanıcı kaydı ve giriş işlemi
-- Araç ekleme, listeleme, güncelleme ve silme
-- Bakım kaydı oluşturma, bulma, listeleme ve silme
-- Kullanıcı bazlı veri erişim ve yetkilendirme
-- PostgreSQL veritabanı üzerinde veri saklama
-- Prisma ORM ile veri modellemesi ve veritabanı yönetimi
-
-Bu yapı, küçük ve orta ölçekli araç takip uygulamaları için uygun bir arka uç altyapısı sunar.
+Garajım Backend API araç ve bakım kayıtlarını yönetir, periyodik bakım durumunu hesaplar ve rol tabanlı erişim sağlar. Gemini API tabanlı filo asistanı, araç ve bakım verileriyle ilgili soruları tool-calling ile yanıtlar.
 
 ## 2. Kullanılan Teknolojiler
 
-- Node.js
-- Express.js
-- JavaScript (CommonJS)
-- PostgreSQL
-- Prisma ORM
-- JWT (JSON Web Token)
-- bcryptjs (şifre hashing)
-- Zod (validation)
-- Docker / Docker Compose
-- Jest + Supertest (test altyapısı)
+- **Çalışma zamanı ve API:** Node.js 20, Express 5
+- **Veri:** PostgreSQL, Prisma 7
+- **Kimlik doğrulama ve doğrulama:** JWT, bcryptjs, Zod
+- **AI ve günlükleme:** Gemini API, Winston
+- **Dokümantasyon ve dağıtım:** Swagger, Docker, Docker Compose
+- **Test:** Jest, Supertest
 
-## 3. Proje Yapısı
+## 3. Proje Mimarisi / Klasör Yapısı
 
 ```text
-garajim/
-├── README.md
-├── docker-compose.yaml
-├── dockerfile
-├── package.json
+.
+├── .github/workflows/
+├── docs/
 ├── prisma/
-│   ├── schema.prisma
 │   └── migrations/
 ├── src/
 │   ├── controller/
-│   │   ├── authController.js
-│   │   ├── careController.js
-│   │   ├── carsController.js
-│   │   └── userController.js
-│   ├── middleware/
-│   │   ├── authMiddleware.js
-│   │   ├── errorHandle.js
-│   │   ├── rateLimiter.js
-│   │   └── validate.js
-│   ├── repositories/
-│   │   ├── CareRepository.js
-│   │   ├── CarsRepository.js
-│   │   └── UserRepostory.js
-│   ├── router/
-│   │   ├── authRouter.js
-│   │   ├── careRouter.js
-│   │   ├── carsRouter.js
-│   │   └── userRouter.js
 │   ├── services/
-│   │   ├── authServices.js
-│   │   ├── careServices.js
-│   │   ├── carsServices.js
-│   │   └── userServices.js
-│   ├── test/
-│   │   └── auth.test.js
-│   ├── utils/
-│   │   ├── CostumError.js
-│   │   ├── asyncHandler.js
-│   │   └── logger.js
+│   ├── repositories/
+│   ├── router/
+│   ├── middleware/
 │   ├── validations/
-│   │   └── authValidation.js
-│   ├── database.js
-│   └── server.js
-├── .env
-├── .env.example
-└── prisma.config.ts
+│   ├── constants/
+│   ├── utils/
+│   └── test/
+├── Dockerfile
+├── docker-compose.yaml
+├── package.json
+├── prisma.config.ts
+└── swagger-output.json
 ```
 
-## 4. Veritabanı Modeli
+## 4. Veritabanı Şeması
 
-Aşağıda proje veritabanı ilişkilerinin görsel özeti yer almaktadır:
+![Garajım Veritabanı ER Diyagramı](./docs/erd.svg)
 
-![ER Diagram](./docs/erd.svg)
+- **User:** E-posta, ad, parola, telefon ve rol bilgilerini tutar; kullanıcıların birden çok aracı olabilir.
+- **Cars:** Araç bilgilerini, yakıt türünü ve sahibini tutar; plaka aynı kullanıcı için benzersizdir.
+- **Care:** Araçlara bağlı bakım türü, kilometre, maliyet ve işlem tarihi bilgilerini tutar.
 
-Prisma schema dosyasında proje temel olarak üç ana varlık modellemektedir:
+## 5. API Endpoint Tablosu
 
-### User
-- `id` - benzersiz kullanıcı id
-- `email` - kullanıcı e-posta adresi
-- `name` - kullanıcı adı
-- `password` - şifre hash değeri
-- `Cars` - kullanıcının araçları
+Korunan rotalar JWT ister; belirtilen istek doğrulamaları Zod ile yapılır. Auth ve AI rotalarında ayrıca özel rate limit uygulanır.
 
-### Cars
-- `id` - araç id
-- `license_plate` - plaka
-- `brand` - marka
-- `model` - model
-- `year` - üretim yılı
-- `userID` - ait olduğu kullanıcı id
-- `gkm` - genel kilometre
-- `care` - araç bakım kayıtları
+| Method | Path | Yetki / Middleware | Açıklama |
+|---|---|---|---|
+| `GET` | `/health` | Kimlik doğrulama yok | Veritabanı bağlantısını kontrol eder. |
+| `GET` | `/api-docs` | Kimlik doğrulama yok; production dışında ve Swagger belgesi varsa | Swagger UI'ı sunar. |
+| `POST` | `/auth/register` | `authLimiter`, kayıt gövdesi doğrulaması | Kullanıcı hesabı oluşturur. |
+| `POST` | `/auth/login` | `authLimiter`, giriş gövdesi doğrulaması | Giriş yapar ve JWT döndürür. |
+| `GET` | `/araclar/listele` | JWT | Kullanıcının araçlarını listeler. |
+| `GET` | `/araclar/filtrele` | JWT, sorgu doğrulaması | Araçları filtreler. |
+| `POST` | `/araclar/ekle` | JWT, gövde doğrulaması | Araç ekler. |
+| `GET` | `/araclar/:id` | JWT, `id` doğrulaması | Araç bilgisi getirir. |
+| `PUT` | `/araclar/:id` | JWT, `id` ve gövde doğrulaması | Aracı günceller. |
+| `DELETE` | `/araclar/:id` | JWT, `id` doğrulaması | Aracı siler. |
+| `GET` | `/bakimlar/listele` | JWT | Bakım kayıtlarını listeler. |
+| `GET` | `/bakimlar/filtrele` | JWT, sorgu doğrulaması | Bakım kayıtlarını filtreler. |
+| `POST` | `/bakimlar/olustur` | JWT, gövde doğrulaması | Bakım kaydı oluşturur. |
+| `GET` | `/bakimlar/:id` | JWT, `id` doğrulaması | Bakım kaydı getirir. |
+| `PUT` | `/bakimlar/:id` | JWT, `id` ve gövde doğrulaması | Bakım kaydını günceller. |
+| `DELETE` | `/bakimlar/:id` | JWT, `id` doğrulaması | Bakım kaydını siler. |
+| `GET` | `/bakimlar/durum/:carId` | JWT | Aracın bakım durum raporunu getirir. |
+| `GET` | `/kullanicilar/listele` | JWT, ADMIN | Kullanıcıları listeler. |
+| `GET` | `/kullanicilar/filtrele` | JWT, ADMIN | Kullanıcıları filtreler. |
+| `POST` | `/kullanicilar/olustur` | JWT | Kullanıcı oluşturur. |
+| `GET` | `/kullanicilar/:id` | JWT, ADMIN, `id` doğrulaması | Kullanıcı kaydı getirir. |
+| `PUT` | `/kullanicilar/:id` | JWT, gövde doğrulaması | Kullanıcı profilini günceller. |
+| `DELETE` | `/kullanicilar/:id` | JWT, `id` doğrulaması | Kullanıcı kaydını siler. |
+| `POST` | `/ai/chat` | JWT, AI rate limiter, gövde doğrulaması | Filo asistanına mesaj gönderir. |
 
-### Care
-- `id` - bakım kaydı id
-- `header` - bakım başlığı
-- `hkm` - bakım yapılan kilometre
-- `cost` - bakım maliyeti
-- `transaction_date` - bakım tarihi
-- `carID` - bağlı olduğu araç id
+Bakım durumu `GECIKTI`, `YAKLASTI`, `GUNCEL` veya `KAYIT_YOK` olabilir; ADMIN kontrolü kullanıcı listeleme ve kullanıcı getirme rotalarında uygulanır.
 
-Bu yapı, bir kullanıcının birden fazla aracı olabileceği ve her aracın birden fazla bakım kaydı tutabileceği mantığına dayanır.
+## 6. Ortam Değişkenleri
 
-## 5. Uygulama Akışı
+Örnek değerler ve tüm değişkenler için `.env.example` dosyasına bakın.
 
-### Authentication (Kimlik Doğrulama)
+| Değişken | Zorunlu mu? | Açıklama |
+|---|---|---|
+| `DATABASE_URL` | Evet | PostgreSQL bağlantı adresi. |
+| `DB_PASSWORD` | Docker Compose için evet | Compose içindeki PostgreSQL parolası. |
+| `NODE_ENV` | Hayır | Çalışma ortamı. |
+| `PORT` | Hayır | HTTP portu; varsayılan `3000`. |
+| `CORS_ORIGIN` | Hayır | İzin verilen origin veya virgülle ayrılmış origin listesi. |
+| `JWT_SECRET` | Korunan rotalar için evet | JWT imzalama ve doğrulama anahtarı. |
+| `GEMINI_API_KEY` | AI kullanımı için evet | Gemini API anahtarı. |
 
-- Kullanıcı `POST /auth/register` adresi ile kayıt olur.
-- Kullanıcı `POST /auth/login` ile giriş yapar.
-- Sunucu JWT üretir ve kullanıcıya döner.
-- Korunan rotalar için `Authorization: Bearer <token>` header'ı kullanılır.
+## 7. Kurulum ve Çalıştırma
 
-### Araç Yönetimi
+`.env.example` dosyasını `.env` olarak kopyalayıp bağlantı ve gizli anahtarları ayarlayın. Yerel PostgreSQL çalışırken proje kökünde:
 
-Kullanıcı giriş yaptıktan sonra araç işlemleri yapılır:
-
-- `GET /araclar/listele` - aracları listeler
-- `GET /araclar/filtrele` - filtreleme ile araç arama
-- `POST /araclar/ekle` - yeni araç ekler
-- `GET /araclar/:id` - tek araç getirir
-- `PUT /araclar/:id` - araç günceller
-- `DELETE /araclar/:id` - araç siler
-
-### Bakım Yönetimi
-
-- `GET /bakimlar/listele`
-- `GET /bakimlar/filtrele`
-- `POST /bakimlar/olustur`
-- `GET /bakimlar/:id`
-- `PUT /bakimlar/:id`
-- `DELETE /bakimlar/:id`
-
-### Kullanıcı Yönetimi
-
-- `GET /kullanicilar/listele`
-- `GET /kullanicilar/filtrele`
-- `POST /kullanicilar/olustur`
-- `GET /kullanicilar/:id`
-- `PUT /kullanicilar/:id`
-- `DELETE /kullanicilar/:id`
-
-## 6. Çalıştırma Adımları
-
-### Gereksinimler
-
-- Node.js 18+
-- npm veya pnpm
-- Docker Desktop (opsiyonel ama önerilir)
-- PostgreSQL (Docker üzerinden otomatik hazırlanabilir)
-
-### 1) Depoyu klonlayın
-
-```bash
-git clone https://github.com/recepfurkankalayci/Garajim.git
-cd Garajim
-```
-
-### 2) Bağımlılıkları yükleyin
-
-```bash
-npm install
-```
-
-### 3) Ortam değişkenlerini oluşturun
-
-```bash
-Copy-Item .env.example .env
-```
-
-`.env` dosyasını kendi bilgisayarınıza göre düzenleyin. Örnek içerik aşağıdaki gibidir:
-
-```env
-DATABASE_URL=postgresql://postgres:your_password@localhost:5432/garajim?schema=public
-DB_PASSWORD=your_strong_password
-NODE_ENV=development
-```
-
-> Not: Gerçek `.env` dosyasını GitHub'a commit etmeyin. `.env.example` dosyasını paylaşılabilir tutun.
-
-### 4) Veritabanını oluşturun ve Prisma'yı güncelleyin
-
-Yerel PostgreSQL çalışıyorsa Prisma schema'nın karşılığına göre migration veya db push işlemi yapılabilir:
-
-```bash
-npx prisma db push
-```
-
-İsterseniz Prisma client'ı yeniden üretmek için:
-
-```bash
+```sh
+npm ci
 npx prisma generate
-```
-
-### 5) Uygulamayı çalıştırın
-
-Geliştirme modunda:
-
-```bash
-npm run dev
-```
-
-Prod benzeri çalıştırma:
-
-```bash
+npx prisma migrate deploy
 npm start
 ```
 
-### 6) Docker ile çalıştırma
+Docker Compose ile API ve PostgreSQL'i başlatmak için `.env` içinde `DB_PASSWORD` belirleyip çalıştırın:
 
-Projede `docker-compose.yaml` dosyası bulunmaktadır. Aşağıdaki komutla uygulama ve PostgreSQL sunucusu birlikte başlatılabilir:
-
-```bash
-docker compose up --build -d
+```sh
+docker compose up --build
 ```
 
-Bu komut:
+## 8. Testler
 
-- uygulamayı çalıştırır
-- PostgreSQL konteynerini oluşturur
-- `.env` dosyasındaki `DB_PASSWORD` değerini kullanarak veritabanını hazır hale getirir
-- uygulamayı `http://localhost:3000` üzerinde sunar
+- `npm test` — canlı AI test dosyası hariç Jest testlerini çalıştırır.
+- `npm run test:ai-live` — canlı Gemini uçtan uca testlerini çalıştırır; Gemini anahtarı, JWT anahtarı, migration'ları uygulanmış veritabanı ve seed verisi gerekir.
 
-## 7. Örnek API İstekleri
+## 9. CI Süreci
 
-### Kullanıcı kaydı
-
-```bash
-curl -X POST http://localhost:3000/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{
-    "email": "ornek@garajim.com",
-    "name": "Ahmet",
-    "password": "Sifre123!"
-  }'
-```
-
-### Giriş
-
-```bash
-curl -X POST http://localhost:3000/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{
-    "email": "ornek@garajim.com",
-    "password": "Sifre123!"
-  }'
-```
-
-### Araç ekleme
-
-```bash
-curl -X POST http://localhost:3000/araclar/ekle \
-  -H "Authorization: Bearer <TOKEN>" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "license_plate": "34ABC123",
-    "brand": "Toyota",
-    "model": "Corolla",
-    "year": 2022,
-    "gkm": 12000
-  }'
-```
-
-### Bakım kaydı oluşturma
-
-```bash
-curl -X POST http://localhost:3000/bakimlar/olustur \
-  -H "Authorization: Bearer <TOKEN>" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "header": "Yağ değişimi",
-    "hkm": 15000,
-    "cost": 1800,
-    "transaction_date": "2026-10-24T00:00:00.000Z",
-    "carID": 1
-  }'
-```
-
-## 8. Güvenlik ve Notlar
-
-- Şifreler `bcryptjs` ile hashlenir.
-- JWT tabanlı kimlik doğrulama kullanılır.
-- Rate limiting middleware'i eklenmiştir.
-- Helmet ve CORS middleware'leri aktif tutulur.
-- Projede bazı alanlar iş mantığını sadeleştirme amacıyla Türkçe isimlendirilmiştir; bu nedenle model, route ve değişken adlarında tutarlılık sorunları görülebilir.
-- Bu proje üretim ortamı için tamamen olgunlaştırılmış bir seviyede değildir; geliştirme ve test süreçleri devam etmektedir.
-
-## 9. Gelecek Geliştirmeler
-
-Aşağıdaki iyileştirmeler projeye katkı sağlayabilir:
-
-- kullanıcı/araç/bakım için daha detaylı validation kuralları
-- hata mesajları ve status code standartlaştırılması
-- API dokümantasyonu (Swagger/OpenAPI)
-- bakım hatırlatma sistemi ve periyodik uyarılar
-- servis merkezi ve adres rehberi
-- filtreleme ve raporlama geliştirmeleri
-- test kapsamının artırılması
-- güvenlik politikalarının tamamlanması
-
-## 10. Katkı
-
-Projeye katkı sağlamak isterseniz:
-
-1. depoyu fork edin
-2. bir branch oluşturun
-3. geliştirmeleri yapın
-4. pull request açın
-
-## 11. Lisans
-
-Bu proje lisans bilgisi için `package.json` dosyasındaki `license` alanını kontrol ediniz. Mevcut yapı `ISC` lisansına göre tanımlanmıştır.
-
----
-
-Yukarıdaki README, projenin mevcut durumunu ve kullanım akışını anlaşılır şekilde anlatır. İsterseniz bir sonraki adımda bu dosyayı daha da düzenleyip:
-
-- API endpoint tablosu ekleyebilir,
-- Swagger benzeri açıklama ekleyebilir,
-- proje için örnek `.env` ve Postman collection taslağı hazırlayabiliriz.
+GitHub Actions, `main` dalına push ve pull requestlerde Node.js 20 ve PostgreSQL 15 ile bağımlılıkları kurar, Prisma Client üretir, migration'ları uygular, `npm test` çalıştırır ve Docker imajını build eder.

@@ -46,7 +46,6 @@ app.get('/health', async (req, res) => {
 });
 
 app.use(globalLimiter);
-app.use(globalLimiter);
 app.use('/araclar', carsRouter);
 app.use('/bakimlar', careRouter);
 app.use('/kullanicilar', userRouter);

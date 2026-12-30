@@ -1,5 +1,3 @@
-name: Backend CI
-
 on:
   push:
     branches: [main]
@@ -32,26 +30,20 @@ jobs:
       GEMINI_API_KEY: ci-dummy-key
 
     steps:
-      - name: Kodu indir
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Node.js 20 kur
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: 'npm'
 
-      - name: Paketleri kur
-        run: npm ci
-
-      - name: Prisma Client olustur
-        run: npx prisma generate
-
-      - name: Veritabani tablolarini olustur (Migration)
-        run: npx prisma migrate deploy
-
-      - name: Testleri calistir
-        run: npm test
-
-      - name: Docker imajini test et (Build)
-        run: docker build -t garajim-backend-ci .
+      - run: npm ci
+       
+      -  run: npx prisma generate
+       
+      - run: npx prisma migrate deploy
+        
+      - run: npm test
+        
+      - run: docker build -t garajim-backend-ci .
+        
